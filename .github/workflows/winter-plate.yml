@@ -1,0 +1,37 @@
+# Keeps a copy of the Winter Plate standings next to the site's other files, so the /winter-plate page
+# still shows the table on networks that block Google Docs (e.g. corporate networks).
+# Runs every hour, and can be run by hand from the Actions tab ("Run workflow") straight after a sheet update.
+# New season: change TAB and OUT here, and data-tab / data-snapshot on the page's code block.
+name: Winter Plate snapshot
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: winter-plate
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    env:
+      SHEET: 1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE
+      TAB: Totals 26/27
+      OUT: data/winter-plate/totals-26-27.csv
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the Totals tab
+        run: |
+          mkdir -p "$(dirname "$OUT")"
+          TABQ=$(python3 -c "import urllib.parse,os;print(urllib.parse.quote(os.environ['TAB']))")
+          curl -sfL "https://docs.google.com/spreadsheets/d/$SHEET/gviz/tq?tqx=out:csv&sheet=$TABQ&range=A1:L400" -o new.csv
+          # Only keep it if it looks like the standings (header row plus at least one runner)
+          head -1 new.csv | grep -q '"TOT"' && [ "$(wc -l < new.csv)" -ge 2 ]
+          mv new.csv "$OUT"
+      - name: Save if changed
+        run: |
+          git add "$OUT"
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git -c user.name="Winter Plate bot" -c user.email="actions@users.noreply.github.com" commit -m "Winter Plate standings snapshot"
+          git push
