@@ -1,6 +1,8 @@
 <!-- Winter Plate standings (26 Nov 2026). Season tabs back to 2020/21; left/right arrow keys move between seasons.
      The current season reads its Totals tab live from Steve's "Bels Winter Plate" Google Sheet (data-tab), so the page
      updates whenever the sheet is edited. Past seasons are frozen in belgrave-harriers-data/data/winter-plate/seasons.json.
+     Race columns (and the scores in them) link to the men's race report where there is one: 'links' in seasons.json,
+     with this season's under 'current'.
      Every season is sorted by total points (then races run); runners level on both share a place.
      The top three get their slarchive.org portrait bust in the row (portraits.json); everyone else gets the Belgrave vest.
      Where Google Docs is blocked (e.g. corporate networks), the site's header code serves the hourly copy instead.
@@ -56,6 +58,10 @@
 .bh-wp td.num{font:400 14px/20px "IBM Plex Mono",ui-monospace,monospace;text-align:right;white-space:nowrap;width:1%;color:var(--body)}
 .bh-wp td.tot{font-weight:600;color:var(--ink)}
 .bh-wp td.runs{color:var(--slate)}
+.bh-wp a.rl{color:inherit;text-decoration:none;border:0}
+.bh-wp a.rl:hover,.bh-wp a.rl:focus-visible{color:var(--claret);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.bh-wp thead a.rl{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:4px}
+.bh-wp thead a.rl:hover{text-decoration-color:var(--claret)}
 .bh-wp .bh-wp-key{font:400 13px/18px "Public Sans",sans-serif;color:var(--slate);margin:10px 0 0}
 .bh-wp .bh-wp-msg{font:400 15px/22px "Public Sans",sans-serif;color:var(--slate);margin:0}
 .bh-wp .bh-wp-h2{font:600 22px/1.3 franklin-gothic-atf,"Franklin Gothic Medium",sans-serif;letter-spacing:0;text-transform:none;color:var(--claret);margin:48px 0 12px;padding:0}
@@ -116,14 +122,15 @@
     var done=s.cols.map(function(_,i){return list.some(function(a){return a.pts[i]!=null})});
     // Portraits run down from 1st and stop at the first runner without one (as on slarchive): none, 1st, 1st-2nd or 1st-3rd.
     var busts=[];for(var b=0;b<3&&b<list.length;b++){var pp=pics[list[b].name.toLowerCase()];if(!(pp&&pp.club=='BEL'))break;busts.push(pp.file)}
-    var key=[];if(s.cols[0][0]=='SL 1')key.push('SL = Surrey League match.');if(done.indexOf(false)>=0)key.push('Greyed-out columns are races still to come.');
+    var links=s.links||[];
+    var key=[];if(s.cols[0][0]=='SL 1')key.push('SL = Surrey League match.');if(links.some(Boolean))key.push('Underlined races link to their reports.');if(done.indexOf(false)>=0)key.push('Greyed-out columns are races still to come.');
     body.innerHTML='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="bh-wp-sr">Position and name</span></th><th class="tot">Total</th>'+
-      s.cols.map(function(c,i){return '<th class="'+(done[i]?'':'fut')+'" title="'+esc(c[1])+'">'+esc(c[0])+'</th>'}).join('')+
+      s.cols.map(function(c,i){var u=links[i];return '<th class="'+(done[i]?'':'fut')+'" title="'+esc(c[1])+(u?': read the report':'')+'">'+(u?'<a class="rl" href="'+esc(u)+'">'+esc(c[0])+'</a>':esc(c[0]))+'</th>'}).join('')+
       '<th>Races</th></tr></thead><tbody>'+
       list.map(function(a,i){var f=busts[i];return '<tr><td class="who"><span class="who-in"><span class="rk">'+(a.joint?'=':'')+a.pos+'</span>'+
         (f?'<span class="bust" data-file="'+f+'"></span>':VEST)+'<span>'+esc(a.name)+'</span></span></td>'+
         '<td class="num tot">'+a.tot+'</td>'+
-        a.pts.map(function(v){return '<td class="num">'+(v==null?'':v)+'</td>'}).join('')+
+        a.pts.map(function(v,i){return '<td class="num">'+(v==null?'':links[i]?'<a class="rl" href="'+esc(links[i])+'" tabindex="-1">'+v+'</a>':v)+'</td>'}).join('')+
         '<td class="num runs">'+a.runs+'</td></tr>'}).join('')+
       '</tbody></table></div>'+(key.length?'<p class="bh-wp-key">'+key.join(' ')+'</p>':'');
     [].forEach.call(body.querySelectorAll('.bust'),function(el){
@@ -143,7 +150,8 @@
   }).catch(function(){failed=true}).then(refresh);
   // Past seasons, frozen
   Promise.all([getText(root.dataset.past),picsP]).then(function(r){
-    var past=JSON.parse(r[0]).seasons||[];seasons=seasons.slice(0,1).concat(past);
+    var d=JSON.parse(r[0]),past=d.seasons||[];seasons=seasons.slice(0,1).concat(past);
+    if(d.current&&d.current.season==seasons[0].season)seasons[0].links=d.current.links;
   }).catch(function(){}).then(refresh);
 })();
 </script>
