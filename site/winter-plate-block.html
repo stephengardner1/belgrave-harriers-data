@@ -1,21 +1,25 @@
-<!-- Winter Plate standings, live from Steve's "Bels Winter Plate" Google Sheet (26 Nov 2026).
-     Reads the season's Totals tab (named in data-tab) straight from the sheet, so the page updates
-     whenever the sheet is edited. Values are shown exactly as in the sheet. Portraits for the top three
-     appear as busts in their rows, as on slarchive.org's all-time table (portraits.json); anyone without one gets the Belgrave vest.
+<!-- Winter Plate standings (26 Nov 2026). Season tabs back to 2020/21; left/right arrow keys move between seasons.
+     The current season reads its Totals tab live from Steve's "Bels Winter Plate" Google Sheet (data-tab), so the page
+     updates whenever the sheet is edited. Past seasons are frozen in belgrave-harriers-data/data/winter-plate/seasons.json.
+     Every season is sorted by total points (then races run); runners level on both share a place.
+     The top three get their slarchive.org portrait bust in the row (portraits.json); everyone else gets the Belgrave vest.
      Where Google Docs is blocked (e.g. corporate networks), the site's header code serves the hourly copy instead.
-     New season: change data-tab and data-season below, and the Totals line in .github/workflows/sheet-snapshots.yml. -->
+     New season: move the finished season into seasons.json, change data-tab and data-season below, and the Totals line
+     in .github/workflows/sheet-snapshots.yml. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
-<div id="bh-plate" class="bh-wp" data-sheet="1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE" data-tab="Totals 26/27" data-season="2026/27">
+<div id="bh-plate" class="bh-wp" data-sheet="1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE" data-tab="Totals 26/27" data-season="2026/27" data-past="https://stephengardner1.github.io/belgrave-harriers-data/data/winter-plate/seasons.json">
   <h1 class="bh-wp-title">Winter Plate</h1>
   <p class="bh-wp-stand">Our men&rsquo;s cross country competition rewards the Belgravians who turn out, race after race, at the fixtures that matter most to the club.</p>
-  <p class="bh-wp-label"><span class="bh-wp-season">2026/27 standings</span><span class="bh-wp-upd"></span></p>
+  <div class="bh-wp-seasons" role="tablist" aria-label="Season"></div>
+  <p class="bh-wp-note" hidden></p>
   <div class="bh-wp-body" aria-live="polite"><p class="bh-wp-msg">Loading the standings…</p></div>
   <h2 class="bh-wp-h2">How the scoring works</h2>
   <div class="bh-wp-copy">
     <p>Points are awarded at seven priority races across the winter: the four Surrey League matches, the county championships, the Southern and the National.</p>
     <p>At each Surrey League match the first Belgravian home scores 30 points, the second 29, and so on down to 1 point for everyone from 30th onwards. At the counties, the Southern and the National, the first Belgravian scores 20 points, down to 1 point for everyone from 20th onwards.</p>
     <p>Belgravians run in different county championships, so at the counties they&rsquo;re ranked against each other by finishing position as a share of the field.</p>
-    <p>Every race counts and nothing is dropped, so the runners who turn out most often go furthest.</p>
+    <p>Every race counts and nothing is dropped, so the runners who turn out most often go furthest. Runners level on points share a place if they&rsquo;ve also run the same number of races; otherwise the one with more races goes higher.</p>
+    <p>Until 2025/26, every race was scored out of 30.</p>
   </div>
 </div>
 <style>
@@ -23,9 +27,14 @@
   font-family:"Public Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;max-width:960px;margin:0}
 .bh-wp .bh-wp-title{font-family:"Castoro Belgrave Titling",Georgia,serif;font-weight:300;font-size:76px;line-height:1;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);margin:0 0 20px;padding:0}
 .bh-wp .bh-wp-stand{font:400 18px/28px "Public Sans",sans-serif;color:var(--body);margin:0 0 36px;max-width:672px}
-.bh-wp .bh-wp-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 16px}
-.bh-wp .bh-wp-season{font:600 12px/16px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
-.bh-wp .bh-wp-upd{font:400 14px/20px "Public Sans",sans-serif;color:var(--slate)}
+.bh-wp .bh-wp-seasons{display:flex;gap:0 22px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 0 18px;padding:0}
+.bh-wp .bh-wp-seasons::-webkit-scrollbar{display:none}
+.bh-wp .bh-wp-seasons button{flex:none;font:600 12px/16px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9a918b;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 0 6px;margin:0;cursor:pointer}
+.bh-wp .bh-wp-seasons button:hover{color:var(--gold-ink)}
+.bh-wp .bh-wp-seasons button[aria-selected="true"]{color:var(--gold-ink);border-bottom-color:var(--gold)}
+.bh-wp .bh-wp-seasons button:focus-visible{outline:2px solid var(--claret);outline-offset:2px}
+.bh-wp .bh-wp-note{font:400 15px/22px "Public Sans",sans-serif;color:var(--body);max-width:672px;margin:0 0 16px}
+.bh-wp .bh-wp-note a{color:var(--claret);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .bh-wp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px}
 .bh-wp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .bh-wp thead th{font:600 12px/16px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);text-align:right;padding:0 8px 8px;
@@ -63,52 +72,78 @@
 (function(){
   var root=document.getElementById('bh-plate');
   if(!root||root.dataset.ready)return; root.dataset.ready='1';
-  var RACES=[['SL 1','Surrey League match 1'],['SL 2','Surrey League match 2'],['SL 3','Surrey League match 3'],['SL 4','Surrey League match 4'],
-             ['Counties','the county championships'],['Southern','the Southern'],['National','the National']];
+  var STD=[['SL 1','Surrey League match 1'],['SL 2','Surrey League match 2'],['SL 3','Surrey League match 3'],['SL 4','Surrey League match 4'],
+           ['Counties','County championships'],['Southern','Southern championships'],['National','National championships']];
   var PORTRAITS='https://slarchive.org/portraits/';
-  var body=root.querySelector('.bh-wp-body'),upd=root.querySelector('.bh-wp-upd');
+  var body=root.querySelector('.bh-wp-body'),tabsEl=root.querySelector('.bh-wp-seasons'),noteEl=root.querySelector('.bh-wp-note');
   var url='https://docs.google.com/spreadsheets/d/'+root.dataset.sheet+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(root.dataset.tab)+'&range=A1:L400';
+  var VEST='<svg class="vest" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.15 .6H6.35C6.75 3.9 8.1 5.75 10 5.95 11.9 5.75 13.25 3.9 13.65.6H15.85C15.85 2.4 16.3 4.8 17.25 6.3 17.05 10.6 17.05 15 17.3 19.2 12.6 19.65 7.4 19.65 2.7 19.2 2.95 15 2.95 10.6 2.75 6.3 3.7 4.8 4.15 2.4 4.15.6Z" fill="#7A001D"/><path d="M2.8 7H17.2V11H2.85Z" fill="#CCAD6A"/></svg>';
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function csv(t){var rows=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];
     if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
     else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}
     if(f||row.length){row.push(f);rows.push(row)}return rows}
   function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
-  function render(text,pics){
-    var rows=csv(text).slice(1).filter(function(r){return r[1]&&r[1].trim()});
-    var list=rows.map(function(r){return{name:r[1].trim(),tot:num(r[2])||0,pts:RACES.map(function(_,i){return num(r[3+i])}),runs:num(r[10])||0}});
+  function getText(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()})}
+  // Seasons, newest first. The current one starts empty and fills from the sheet.
+  var seasons=[{season:root.dataset.season,cols:STD,rows:null,current:true}],sel=0,pics={},failed=false;
+  function slug(s){return s.replace('/','-')}
+  function drawTabs(){
+    tabsEl.innerHTML=seasons.map(function(s,i){return '<button role="tab" type="button" aria-selected="'+(i==sel)+'" tabindex="'+(i==sel?0:-1)+'" data-i="'+i+'">'+s.season+'</button>'}).join('');
+    var b=tabsEl.querySelector('[aria-selected="true"]');if(b&&b.scrollIntoView&&tabsEl.scrollWidth>tabsEl.clientWidth)tabsEl.scrollLeft=Math.max(0,b.offsetLeft-tabsEl.clientWidth/2);
+  }
+  function show(i,focus){
+    if(i<0||i>=seasons.length)return; sel=i; drawTabs(); render(seasons[i]);
+    try{history.replaceState(null,'',i?'#'+slug(seasons[i].season):location.pathname+location.search)}catch(e){}
+    if(focus){var b=tabsEl.querySelector('[aria-selected="true"]');if(b)b.focus()}
+  }
+  tabsEl.addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(+b.dataset.i)});
+  document.addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    if(e.key=='ArrowRight'){e.preventDefault();show(sel+1,tabsEl.contains(t))}
+    else if(e.key=='ArrowLeft'){e.preventDefault();show(sel-1,tabsEl.contains(t))}
+  });
+  function render(s){
+    noteEl.hidden=!s.note;noteEl.innerHTML=s.note||'';
+    if(!s.rows){body.innerHTML='<p class="bh-wp-msg">'+(s.current&&failed?'The standings couldn’t be loaded just now. Please try again shortly.':'Loading the standings…')+'</p>';return}
+    var list=s.rows.map(function(r){var pts=r[1];return{name:r[0],pts:pts,tot:pts.reduce(function(a,v){return a+(v||0)},0),runs:pts.filter(function(v){return v>=1}).length}})
+      .filter(function(a){return a.tot>0});
     if(!list.length){body.innerHTML='<p class="bh-wp-msg">The standings will appear here after the first race of the season.</p>';return}
-    var done=RACES.map(function(_,i){return list.some(function(a){return a.pts[i]!=null})});
-    var last=done.lastIndexOf(true);
-    if(last>=0)upd.textContent='Updated after '+RACES[last][1];
-    // Joint places only where both total and number of races are level (the sheet's own tie-break is races run).
+    list.sort(function(a,b){return b.tot-a.tot||b.runs-a.runs||a.name.localeCompare(b.name)});
     list.forEach(function(a,i){var p=list[i-1];a.pos=(p&&p.tot==a.tot&&p.runs==a.runs)?p.pos:i+1});
-    list.forEach(function(a,i){a.joint=list.some(function(b){return b!==a&&b.pos==a.pos})});
-    // As on slarchive's all-time table: the top three get their portrait bust in the row (background removed, head
-    // rising just above the row); everyone else gets the small club vest. No portrait on file means the vest.
-    var VEST='<svg class="vest" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.15 .6H6.35C6.75 3.9 8.1 5.75 10 5.95 11.9 5.75 13.25 3.9 13.65.6H15.85C15.85 2.4 16.3 4.8 17.25 6.3 17.05 10.6 17.05 15 17.3 19.2 12.6 19.65 7.4 19.65 2.7 19.2 2.95 15 2.95 10.6 2.75 6.3 3.7 4.8 4.15 2.4 4.15.6Z" fill="#7A001D"/><path d="M2.8 7H17.2V11H2.85Z" fill="#CCAD6A"/></svg>';
-    var busts=list.slice(0,3).map(function(a){var p=pics[a.name.toLowerCase()];return (p&&p.club=='BEL')?p.file:null});
-    var h='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="bh-wp-sr">Position and name</span></th><th class="tot">Total</th>'+
-      RACES.map(function(r,i){return '<th class="'+(done[i]?'':'fut')+'" title="'+r[1].replace(/^the /,'')+'">'+r[0]+'</th>'}).join('')+
+    list.forEach(function(a){a.joint=list.some(function(b){return b!==a&&b.pos==a.pos})});
+    var done=s.cols.map(function(_,i){return list.some(function(a){return a.pts[i]!=null})});
+    // Portraits run down from 1st and stop at the first runner without one (as on slarchive): none, 1st, 1st-2nd or 1st-3rd.
+    var busts=[];for(var b=0;b<3&&b<list.length;b++){var pp=pics[list[b].name.toLowerCase()];if(!(pp&&pp.club=='BEL'))break;busts.push(pp.file)}
+    var key=[];if(s.cols[0][0]=='SL 1')key.push('SL = Surrey League match.');if(done.indexOf(false)>=0)key.push('Greyed-out columns are races still to come.');
+    body.innerHTML='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="bh-wp-sr">Position and name</span></th><th class="tot">Total</th>'+
+      s.cols.map(function(c,i){return '<th class="'+(done[i]?'':'fut')+'" title="'+esc(c[1])+'">'+esc(c[0])+'</th>'}).join('')+
       '<th>Races</th></tr></thead><tbody>'+
       list.map(function(a,i){var f=busts[i];return '<tr><td class="who"><span class="who-in"><span class="rk">'+(a.joint?'=':'')+a.pos+'</span>'+
         (f?'<span class="bust" data-file="'+f+'"></span>':VEST)+'<span>'+esc(a.name)+'</span></span></td>'+
         '<td class="num tot">'+a.tot+'</td>'+
         a.pts.map(function(v){return '<td class="num">'+(v==null?'':v)+'</td>'}).join('')+
         '<td class="num runs">'+a.runs+'</td></tr>'}).join('')+
-      '</tbody></table></div><p class="bh-wp-key">SL = Surrey League match. Greyed-out columns are races still to come.</p>';
-    body.innerHTML=h;
+      '</tbody></table></div>'+(key.length?'<p class="bh-wp-key">'+key.join(' ')+'</p>':'');
     [].forEach.call(body.querySelectorAll('.bust'),function(el){
       fetch(PORTRAITS+'athletes/'+el.dataset.file+'.svg').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
         var img=new Image();img.alt='';img.src=URL.createObjectURL(new Blob([t.replace(/<rect width="200" height="280"[^>]*\/>/,'')],{type:'image/svg+xml'}));el.appendChild(img);
       }).catch(function(){el.outerHTML=VEST});
     });
   }
-  var picsP=fetch(PORTRAITS+'portraits.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return{}});
-  function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('"TOT"')<0)throw 0;return t})}
-  // If Google is blocked (e.g. on a corporate network), the site's header code serves the hourly copy instead.
-  Promise.all([get(url),picsP]).then(function(r){render(r[0],r[1])}).catch(function(){
-    body.innerHTML='<p class="bh-wp-msg">The standings couldn\u2019t be loaded just now. Please try again shortly.</p>';
-  });
+  var want=(location.hash||'').slice(1);
+  function refresh(){var i=0;if(want){seasons.forEach(function(s,k){if(slug(s.season)==want)i=k});if(i)want=''}show(i===0?sel:i)}
+  drawTabs();render(seasons[0]);
+  var picsP=fetch(PORTRAITS+'portraits.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}).then(function(p){pics=p});
+  // Current season, live from the sheet (the header code serves the hourly copy if Google is blocked)
+  Promise.all([getText(url),picsP]).then(function(r){
+    if(r[0].indexOf('"TOT"')<0)throw 0;
+    seasons[0].rows=csv(r[0]).slice(1).filter(function(x){return x[1]&&x[1].trim()}).map(function(x){return[x[1].trim(),STD.map(function(_,i){return num(x[3+i])})]});
+  }).catch(function(){failed=true}).then(refresh);
+  // Past seasons, frozen
+  Promise.all([getText(root.dataset.past),picsP]).then(function(r){
+    var past=JSON.parse(r[0]).seasons||[];seasons=seasons.slice(0,1).concat(past);
+  }).catch(function(){}).then(refresh);
 })();
 </script>
