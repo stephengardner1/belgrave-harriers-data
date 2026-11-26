@@ -2,11 +2,10 @@
      Reads the season's Totals tab (named in data-tab) straight from the sheet, so the page updates
      whenever the sheet is edited. Values are shown exactly as in the sheet. Portraits for the top three
      appear as busts in their rows, as on slarchive.org's all-time table (portraits.json); anyone without one gets the Belgrave vest.
-     Shows the hourly copy kept in belgrave-harriers-data first (works where Google Docs is blocked, e.g. corporate
-     networks), then swaps in the live sheet wherever Google is reachable.
-     New season: change data-tab, data-snapshot and data-season below, and TAB/OUT in .github/workflows/winter-plate.yml. -->
+     Where Google Docs is blocked (e.g. corporate networks), the site's header code serves the hourly copy instead.
+     New season: change data-tab and data-season below, and the Totals line in .github/workflows/sheet-snapshots.yml. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
-<div id="bh-plate" class="bh-wp" data-sheet="1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE" data-tab="Totals 26/27" data-snapshot="https://stephengardner1.github.io/belgrave-harriers-data/data/winter-plate/totals-26-27.csv" data-season="2026/27">
+<div id="bh-plate" class="bh-wp" data-sheet="1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE" data-tab="Totals 26/27" data-season="2026/27">
   <h1 class="bh-wp-title">Winter Plate</h1>
   <p class="bh-wp-stand">Our men&rsquo;s cross country competition rewards the Belgravians who turn out, race after race, at the fixtures that matter most to the club.</p>
   <p class="bh-wp-label"><span class="bh-wp-season">2026/27 standings</span><span class="bh-wp-upd"></span></p>
@@ -77,9 +76,7 @@
     else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}
     if(f||row.length){row.push(f);rows.push(row)}return rows}
   function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
-  var shown='';
   function render(text,pics){
-    if(!text||text==shown)return; shown=text;
     var rows=csv(text).slice(1).filter(function(r){return r[1]&&r[1].trim()});
     var list=rows.map(function(r){return{name:r[1].trim(),tot:num(r[2])||0,pts:RACES.map(function(_,i){return num(r[3+i])}),runs:num(r[10])||0}});
     if(!list.length){body.innerHTML='<p class="bh-wp-msg">The standings will appear here after the first race of the season.</p>';return}
@@ -111,13 +108,9 @@
   }
   var picsP=fetch(PORTRAITS+'portraits.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return{}});
   function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('"TOT"')<0)throw 0;return t})}
-  // 1. the hourly copy (not blocked by work networks), 2. the live sheet, which wins wherever Google is reachable
-  var snap=get(root.dataset.snapshot),live=get(url);
-  var gotLive=false;
-  Promise.all([snap.catch(function(){return null}),picsP]).then(function(r){if(r[0]&&!gotLive)render(r[0],r[1])});
-  Promise.all([live,picsP]).then(function(r){gotLive=true;render(r[0],r[1])}).catch(function(){});
-  Promise.all([snap.catch(function(){return null}),live.catch(function(){return null})]).then(function(r){
-    if(!r[0]&&!r[1])body.innerHTML='<p class="bh-wp-msg">The standings couldn\u2019t be loaded just now. Please try again shortly.</p>';
+  // If Google is blocked (e.g. on a corporate network), the site's header code serves the hourly copy instead.
+  Promise.all([get(url),picsP]).then(function(r){render(r[0],r[1])}).catch(function(){
+    body.innerHTML='<p class="bh-wp-msg">The standings couldn\u2019t be loaded just now. Please try again shortly.</p>';
   });
 })();
 </script>

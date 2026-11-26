@@ -1,0 +1,27 @@
+<!-- Google Sheets fallback (26 Nov 2026). Must sit in Header code injection so it runs before any page code.
+     Pages that read a Google Sheet (fixtures, club records, Olympians, Winter Plate…) still ask Google first.
+     If Google doesn't answer within 5 seconds, or refuses (e.g. on corporate networks that block Google Docs),
+     the page gets the hourly copy kept in belgrave-harriers-data/data/sheets instead.
+     The copies are made by .github/workflows/sheet-snapshots.yml. To undo, delete this block. -->
+<script>
+(function(){
+  if(!window.fetch||window.__bhSheetFallback)return; window.__bhSheetFallback=1;
+  var BASE='https://stephengardner1.github.io/belgrave-harriers-data/data/sheets/',WAIT=5000,orig=window.fetch;
+  function copyFor(u){
+    var m=u.match(/docs\.google\.com\/spreadsheets\/d\/e\/([^\/?#]+)\/pub\?(?:[^#]*&)?gid=(\d+)/);
+    if(m&&/output=csv/.test(u))return BASE+m[1]+'/'+m[2]+'.csv';
+    m=u.match(/docs\.google\.com\/spreadsheets\/d\/([^\/?#]+)\/gviz\/tq\?(?:[^#]*&)?sheet=([^&#]+)/);
+    if(m&&/out:csv/.test(u))return BASE+m[1]+'/'+decodeURIComponent(m[2].replace(/\+/g,' ')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.csv';
+    return null;
+  }
+  window.fetch=function(input,init){
+    var u=typeof input=='string'?input:(input&&input.url)||'',copy=copyFor(u),self=this,args=arguments;
+    if(!copy)return orig.apply(self,args);
+    var live=orig.apply(self,args).then(function(r){if(!r.ok)throw r;return r});
+    var late=new Promise(function(_,no){setTimeout(no,WAIT)});
+    return Promise.race([live,late]).catch(function(){
+      return orig(copy,{cache:'no-cache'}).then(function(r){if(!r.ok)throw r;return r}).catch(function(){return live});
+    });
+  };
+})();
+</script>

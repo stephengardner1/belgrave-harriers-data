@@ -1,0 +1,37 @@
+# Hourly copies of the Google Sheets the club site reads, so pages still work on networks that block
+# Google Docs (e.g. corporate networks). The site's header code (site/header-sheet-fallback.html) tries Google
+# first and falls back to these copies if Google doesn't answer.
+# Copies live at data/sheets/<published key>/<gid>.csv (published sheets) or data/sheets/<sheet id>/<tab>.csv.
+# Runs every hour; can also be run by hand from the Actions tab ("Run workflow") right after a sheet update.
+# To add a sheet: add a line to SOURCES (published CSV link, or "sheet id|tab name" for a tab read via gviz).
+name: Sheet snapshots
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sheet-snapshots
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    env:
+      SOURCES: |
+        https://docs.google.com/spreadsheets/d/e/2PACX-1vRLAArJIWwibFFLG1Gbp6g_9flEkS1pxG2XWvW6356muqRYDLzX-gpU_1IqT4ptfXwfSf9teEmwWSZ3/pub?gid=1837618612&single=true&output=csv
+        https://docs.google.com/spreadsheets/d/e/2PACX-1vS3x7xBhqO3YiS7U5zRcYWcwK80JgKUkeE1RhTJ5HqDiEOtXy4ZDdqsh8G-D9QJxPYcBJ_VaHWGYnt5/pub?gid=0&single=true&output=csv
+        https://docs.google.com/spreadsheets/d/e/2PACX-1vS3x7xBhqO3YiS7U5zRcYWcwK80JgKUkeE1RhTJ5HqDiEOtXy4ZDdqsh8G-D9QJxPYcBJ_VaHWGYnt5/pub?gid=1411480287&single=true&output=csv
+        https://docs.google.com/spreadsheets/d/e/2PACX-1vS3x7xBhqO3YiS7U5zRcYWcwK80JgKUkeE1RhTJ5HqDiEOtXy4ZDdqsh8G-D9QJxPYcBJ_VaHWGYnt5/pub?gid=1880019704&single=true&output=csv
+        https://docs.google.com/spreadsheets/d/e/2PACX-1vS3x7xBhqO3YiS7U5zRcYWcwK80JgKUkeE1RhTJ5HqDiEOtXy4ZDdqsh8G-D9QJxPYcBJ_VaHWGYnt5/pub?gid=1514521660&single=true&output=csv
+        1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE|Totals 26/27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the sheets
+        run: python3 .github/scripts/sheet_snapshots.py
+      - name: Save if changed
+        run: |
+          git add data/sheets
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git -c user.name="Sheet snapshot bot" -c user.email="actions@users.noreply.github.com" commit -m "Sheet snapshots"
+          git push
