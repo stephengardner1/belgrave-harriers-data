@@ -3,6 +3,8 @@
      updates whenever the sheet is edited. Past seasons are frozen in belgrave-harriers-data/data/winter-plate/seasons.json.
      Race columns (and the scores in them) link to the men's race report where there is one: 'links' in seasons.json,
      with this season's under 'current'.
+     Switching season slides each runner's row to its new place (matched by name) and counts totals up or down;
+     off for readers who ask their device to reduce motion.
      Every season is sorted by total points (then races run); runners level on both share a place.
      The top three get their slarchive.org portrait bust in the row (portraits.json); everyone else gets the Belgrave vest.
      Where Google Docs is blocked (e.g. corporate networks), the site's header code serves the hourly copy instead.
@@ -47,6 +49,7 @@
 .bh-wp tbody td{font:400 15px/20px "Public Sans",sans-serif;color:var(--ink);padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
 .bh-wp tr>:first-child{padding-left:0}
 .bh-wp tr>:last-child{padding-right:0}
+.bh-wp tbody tr{background:#fff}
 .bh-wp tbody tr:hover td{background:var(--hover)}
 .bh-wp td.who{font-weight:500;white-space:nowrap;padding-top:6px;padding-bottom:6px}
 .bh-wp .who-in{display:flex;align-items:center;gap:8px}
@@ -99,7 +102,7 @@
     var b=tabsEl.querySelector('[aria-selected="true"]');if(b&&b.scrollIntoView&&tabsEl.scrollWidth>tabsEl.clientWidth)tabsEl.scrollLeft=Math.max(0,b.offsetLeft-tabsEl.clientWidth/2);
   }
   function show(i,focus){
-    if(i<0||i>=seasons.length)return; sel=i; drawTabs(); render(seasons[i]);
+    if(i<0||i>=seasons.length)return; var moving=(i!=sel); sel=i; drawTabs(); render(seasons[i],moving);
     try{history.replaceState(null,'',i?'#'+slug(seasons[i].season):location.pathname+location.search)}catch(e){}
     if(focus){var b=tabsEl.querySelector('[aria-selected="true"]');if(b)b.focus()}
   }
@@ -110,7 +113,38 @@
     if(e.key=='ArrowRight'){e.preventDefault();show(sel+1,tabsEl.contains(t))}
     else if(e.key=='ArrowLeft'){e.preventDefault();show(sel-1,tabsEl.contains(t))}
   });
-  function render(s){
+  var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function snapshot(){var m={};[].forEach.call(body.querySelectorAll('tbody tr[data-n]'),function(tr){m[tr.dataset.n]={top:tr.getBoundingClientRect().top,tot:+tr.querySelector('td.tot').dataset.v}});return m}
+  function animate(before){
+    if(REDUCE||!before)return;
+    var rows=body.querySelectorAll('tbody tr[data-n]'),vh=window.innerHeight;
+    [].forEach.call(rows,function(tr){
+      var was=before[tr.dataset.n],now=tr.getBoundingClientRect().top,td=tr.querySelector('td.tot'),to=+td.dataset.v;
+      if(was){
+        var dy=was.top-now;
+        // Only rows that start or end on screen are worth moving; the rest just appear in place
+        if(dy&&(Math.min(was.top,now)<vh+200)&&(Math.max(was.top,now)>-200)){
+          tr.style.transition='none';tr.style.transform='translateY('+dy+'px)';tr.style.position='relative';tr.style.zIndex=Math.abs(dy)>100?2:1;
+          requestAnimationFrame(function(){requestAnimationFrame(function(){
+            tr.style.transition='transform .6s cubic-bezier(.2,.7,.2,1)';tr.style.transform='';
+            setTimeout(function(){tr.style.transition='';tr.style.zIndex='';tr.style.position=''},650);
+          })});
+        }
+        countTo(td,was.tot,to);
+      }else{
+        tr.style.opacity='0';tr.style.transition='none';
+        requestAnimationFrame(function(){requestAnimationFrame(function(){tr.style.transition='opacity .45s ease .15s';tr.style.opacity=''})});
+        countTo(td,0,to);
+      }
+    });
+  }
+  function countTo(td,from,to){
+    if(from==to)return; var t0=null,dur=700;
+    function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);td.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else td.textContent=to}
+    td.textContent=from;requestAnimationFrame(step);
+  }
+  function render(s,moving){
+    var before=moving?snapshot():null;
     noteEl.hidden=!s.note;noteEl.innerHTML=s.note||'';
     if(!s.rows){body.innerHTML='<p class="bh-wp-msg">'+(s.current&&failed?'The standings couldn’t be loaded just now. Please try again shortly.':'Loading the standings…')+'</p>';return}
     var list=s.rows.map(function(r){var pts=r[1];return{name:r[0],pts:pts,tot:pts.reduce(function(a,v){return a+(v||0)},0),runs:pts.filter(function(v){return v>=1}).length}})
@@ -127,12 +161,13 @@
     body.innerHTML='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="bh-wp-sr">Position and name</span></th><th class="tot">Total</th>'+
       s.cols.map(function(c,i){var u=links[i];return '<th class="'+(done[i]?'':'fut')+'" title="'+esc(c[1])+(u?': read the report':'')+'">'+(u?'<a class="rl" href="'+esc(u)+'">'+esc(c[0])+'</a>':esc(c[0]))+'</th>'}).join('')+
       '<th>Races</th></tr></thead><tbody>'+
-      list.map(function(a,i){var f=busts[i];return '<tr><td class="who"><span class="who-in"><span class="rk">'+(a.joint?'=':'')+a.pos+'</span>'+
+      list.map(function(a,i){var f=busts[i];return '<tr data-n="'+esc(a.name)+'"><td class="who"><span class="who-in"><span class="rk">'+(a.joint?'=':'')+a.pos+'</span>'+
         (f?'<span class="bust" data-file="'+f+'"></span>':VEST)+'<span>'+esc(a.name)+'</span></span></td>'+
-        '<td class="num tot">'+a.tot+'</td>'+
+        '<td class="num tot" data-v="'+a.tot+'">'+a.tot+'</td>'+
         a.pts.map(function(v,i){return '<td class="num">'+(v==null?'':links[i]?'<a class="rl" href="'+esc(links[i])+'" tabindex="-1">'+v+'</a>':v)+'</td>'}).join('')+
         '<td class="num runs">'+a.runs+'</td></tr>'}).join('')+
       '</tbody></table></div>'+(key.length?'<p class="bh-wp-key">'+key.join(' ')+'</p>':'');
+    animate(before);
     [].forEach.call(body.querySelectorAll('.bust'),function(el){
       fetch(PORTRAITS+'athletes/'+el.dataset.file+'.svg').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
         var img=new Image();img.alt='';img.src=URL.createObjectURL(new Blob([t.replace(/<rect width="200" height="280"[^>]*\/>/,'')],{type:'image/svg+xml'}));el.appendChild(img);
