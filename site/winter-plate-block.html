@@ -39,10 +39,8 @@
 .bh-wp tbody tr:hover td{background:var(--hover)}
 .bh-wp td.who{font-weight:500;white-space:nowrap;padding-top:6px;padding-bottom:6px}
 .bh-wp .who-in{display:flex;align-items:center;gap:8px}
-.bh-wp .rk{font:600 15px/20px franklin-gothic-atf,"Franklin Gothic Medium",sans-serif;color:var(--slate);width:28px;flex:0 0 28px;text-align:right}
-.bh-wp thead .rk{font:inherit;color:inherit}
-.bh-wp thead .who-in{gap:8px}
-.bh-wp thead .who-in .rk+span{margin-left:22px}
+.bh-wp .rk{font:400 14px/20px "Public Sans",sans-serif;color:#9a918b;width:28px;flex:0 0 28px;text-align:right}
+.bh-wp .bh-wp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bh-wp .vest{flex:0 0 14px;display:block}
 .bh-wp .bust{flex:none;align-self:flex-end;display:block;width:40px;height:48px;overflow:visible;clip-path:inset(-40px 0 0 0);margin:-5px 0 -6px -3px}
 .bh-wp .bust img{display:block;max-width:none;width:40px;height:auto}
@@ -90,7 +88,7 @@
     // rising just above the row); everyone else gets the small club vest. No portrait on file means the vest.
     var VEST='<svg class="vest" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.15 .6H6.35C6.75 3.9 8.1 5.75 10 5.95 11.9 5.75 13.25 3.9 13.65.6H15.85C15.85 2.4 16.3 4.8 17.25 6.3 17.05 10.6 17.05 15 17.3 19.2 12.6 19.65 7.4 19.65 2.7 19.2 2.95 15 2.95 10.6 2.75 6.3 3.7 4.8 4.15 2.4 4.15.6Z" fill="#7A001D"/><path d="M2.8 7H17.2V11H2.85Z" fill="#CCAD6A"/></svg>';
     var busts=list.slice(0,3).map(function(a){var p=pics[a.name.toLowerCase()];return (p&&p.club=='BEL')?p.file:null});
-    var h='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="who-in"><span class="rk">Pos</span><span>Name</span></span></th><th class="tot">Total</th>'+
+    var h='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="bh-wp-sr">Position and name</span></th><th class="tot">Total</th>'+
       RACES.map(function(r,i){return '<th class="'+(done[i]?'':'fut')+'" title="'+r[1].replace(/^the /,'')+'">'+r[0]+'</th>'}).join('')+
       '<th>Races</th></tr></thead><tbody>'+
       list.map(function(a,i){var f=busts[i];return '<tr><td class="who"><span class="who-in"><span class="rk">'+(a.joint?'=':'')+a.pos+'</span>'+
