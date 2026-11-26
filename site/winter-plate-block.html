@@ -1,14 +1,13 @@
 <!-- Winter Plate standings, live from Steve's "Bels Winter Plate" Google Sheet (26 Nov 2026).
      Reads the season's Totals tab (named in data-tab) straight from the sheet, so the page updates
      whenever the sheet is edited. Values are shown exactly as in the sheet. Portraits for the top three
-     come from slarchive.org (portraits.json); anyone without one gets the Belgrave vest.
+     appear as busts in their rows, as on slarchive.org's all-time table (portraits.json); anyone without one gets the Belgrave vest.
      New season: change data-tab (and data-season) below. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
 <div id="bh-plate" class="bh-wp" data-sheet="1_sUKXErFdx4LP3ij94dmQXvb0gqq01BK6RhXd1QTcCE" data-tab="Totals 26/27" data-season="2026/27">
   <h1 class="bh-wp-title">Winter Plate</h1>
   <p class="bh-wp-stand">Our men&rsquo;s cross country competition rewards the Belgravians who turn out, race after race, at the fixtures that matter most to the club.</p>
   <p class="bh-wp-label"><span class="bh-wp-season">2026/27 standings</span><span class="bh-wp-upd"></span></p>
-  <div class="bh-wp-podium" aria-label="Top three"></div>
   <div class="bh-wp-body" aria-live="polite"><p class="bh-wp-msg">Loading the standings…</p></div>
   <h2 class="bh-wp-h2">How the scoring works</h2>
   <div class="bh-wp-copy">
@@ -26,17 +25,6 @@
 .bh-wp .bh-wp-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 16px}
 .bh-wp .bh-wp-season{font:600 12px/16px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
 .bh-wp .bh-wp-upd{font:400 14px/20px "Public Sans",sans-serif;color:var(--slate)}
-.bh-wp-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 36px}
-.bh-wp-podium:empty{display:none}
-.bh-wp .pod{margin:0;background:var(--cream);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
-.bh-wp .pod-img{background:#e9dfc9;aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-bottom:3px solid var(--gold);
-  border-image:linear-gradient(135deg,#e7d8b0 0%,#d6b97a 28%,#d5b271 54%,#d09d55 93%,#ce954a 100%) 1}
-.bh-wp .pod-img img{display:block;width:64%;height:auto}
-.bh-wp .pod figcaption{padding:14px 16px 16px}
-.bh-wp .pod-pos{display:block;font:600 12px/16px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 6px}
-.bh-wp .pod-name{display:block;font:600 22px/1.2 "Castoro Belgrave",Georgia,serif;color:var(--ink);margin:0 0 8px}
-.bh-wp .pod-pts{display:block;font:400 14px/20px "Public Sans",sans-serif;color:var(--slate)}
-.bh-wp .pod-pts b{font:600 18px/20px "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);margin-right:4px}
 .bh-wp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px}
 .bh-wp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .bh-wp thead th{font:600 12px/16px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);text-align:right;padding:0 8px 8px;
@@ -44,12 +32,19 @@
 .bh-wp thead th.l{text-align:left}
 .bh-wp thead th.fut{color:#a39b92}
 .bh-wp thead th.tot{color:var(--ink)}
-.bh-wp tbody td{font:400 15px/20px "Public Sans",sans-serif;color:var(--ink);padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.bh-wp tbody td{font:400 15px/20px "Public Sans",sans-serif;color:var(--ink);padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
 .bh-wp tr>:first-child{padding-left:0}
 .bh-wp tr>:last-child{padding-right:0}
 .bh-wp tbody tr:hover td{background:var(--hover)}
-.bh-wp td.pos{font:600 15px/20px franklin-gothic-atf,"Franklin Gothic Medium",sans-serif;width:1%;white-space:nowrap;color:var(--slate)}
-.bh-wp td.who{font-weight:500;white-space:nowrap}
+.bh-wp td.who{font-weight:500;white-space:nowrap;padding-top:6px;padding-bottom:6px}
+.bh-wp .who-in{display:flex;align-items:center;gap:8px}
+.bh-wp .rk{font:600 15px/20px franklin-gothic-atf,"Franklin Gothic Medium",sans-serif;color:var(--slate);width:28px;flex:0 0 28px;text-align:right}
+.bh-wp thead .rk{font:inherit;color:inherit}
+.bh-wp thead .who-in{gap:8px}
+.bh-wp thead .who-in .rk+span{margin-left:22px}
+.bh-wp .vest{flex:0 0 14px;display:block}
+.bh-wp .bust{flex:none;align-self:flex-end;display:block;width:40px;height:48px;overflow:visible;clip-path:inset(-40px 0 0 0);margin:-5px 0 -6px -3px}
+.bh-wp .bust img{display:block;max-width:none;width:40px;height:auto}
 .bh-wp td.num{font:400 14px/20px "IBM Plex Mono",ui-monospace,monospace;text-align:right;white-space:nowrap;width:1%;color:var(--body)}
 .bh-wp td.tot{font-weight:600;color:var(--ink)}
 .bh-wp td.runs{color:var(--slate)}
@@ -61,12 +56,6 @@
 @media only screen and (max-width:640px){
   .bh-wp .bh-wp-title{font-size:42px}
   .bh-wp .bh-wp-stand{font-size:17px;line-height:26px}
-  .bh-wp-podium{grid-template-columns:minmax(0,1fr);gap:8px}
-  .bh-wp .pod{flex-direction:row;align-items:center}
-  .bh-wp .pod-img{flex:0 0 88px;aspect-ratio:auto;height:96px;border-bottom:0;border-right:3px solid var(--gold)}
-  .bh-wp .pod-img img{width:64px}
-  .bh-wp .pod figcaption{padding:10px 14px}
-  .bh-wp .pod-name{font-size:19px;margin-bottom:4px}
   .bh-wp td.who,.bh-wp th.who{position:sticky;left:0;background:#fff;z-index:1}
   .bh-wp tbody tr:hover td.who{background:var(--hover)}
 }
@@ -78,7 +67,7 @@
   var RACES=[['SL 1','Surrey League match 1'],['SL 2','Surrey League match 2'],['SL 3','Surrey League match 3'],['SL 4','Surrey League match 4'],
              ['Counties','the county championships'],['Southern','the Southern'],['National','the National']];
   var PORTRAITS='https://slarchive.org/portraits/';
-  var body=root.querySelector('.bh-wp-body'),pod=root.querySelector('.bh-wp-podium'),upd=root.querySelector('.bh-wp-upd');
+  var body=root.querySelector('.bh-wp-body'),upd=root.querySelector('.bh-wp-upd');
   var url='https://docs.google.com/spreadsheets/d/'+root.dataset.sheet+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(root.dataset.tab)+'&range=A1:L400';
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function csv(t){var rows=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];
@@ -86,7 +75,6 @@
     else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}
     if(f||row.length){row.push(f);rows.push(row)}return rows}
   function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
-  function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
   Promise.all([
     fetch(url).then(function(r){if(!r.ok)throw 0;return r.text()}),
     fetch(PORTRAITS+'portraits.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return{}})
@@ -100,20 +88,25 @@
     // Joint places only where both total and number of races are level (the sheet's own tie-break is races run).
     list.forEach(function(a,i){var p=list[i-1];a.pos=(p&&p.tot==a.tot&&p.runs==a.runs)?p.pos:i+1});
     list.forEach(function(a,i){a.joint=list.some(function(b){return b!==a&&b.pos==a.pos})});
-    var top=list.slice(0,3);
-    pod.innerHTML=top.map(function(a){
-      var p=pics[a.name.toLowerCase()],src=(p&&p.club=='BEL')?PORTRAITS+'athletes/'+p.file+'.svg':PORTRAITS+'clubs/BEL.svg';
-      return '<figure class="pod"><div class="pod-img"><img src="'+src+'" alt="Illustration of '+esc(a.name)+'" loading="lazy"></div>'+
-        '<figcaption><span class="pod-pos">'+(a.joint?'Joint ':'')+ord(a.pos)+'</span><span class="pod-name">'+esc(a.name)+'</span>'+
-        '<span class="pod-pts"><b>'+a.tot+'</b>pts<span> from '+a.runs+' race'+(a.runs==1?'':'s')+'</span></span></figcaption></figure>'}).join('');
-    var h='<div class="bh-wp-scroll"><table><thead><tr><th class="l">Pos</th><th class="l who">Name</th>'+
+    // As on slarchive's all-time table: the top three get their portrait bust in the row (background removed, head
+    // rising just above the row); everyone else gets the small club vest. No portrait on file means the vest.
+    var VEST='<svg class="vest" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.15 .6H6.35C6.75 3.9 8.1 5.75 10 5.95 11.9 5.75 13.25 3.9 13.65.6H15.85C15.85 2.4 16.3 4.8 17.25 6.3 17.05 10.6 17.05 15 17.3 19.2 12.6 19.65 7.4 19.65 2.7 19.2 2.95 15 2.95 10.6 2.75 6.3 3.7 4.8 4.15 2.4 4.15.6Z" fill="#7A001D"/><path d="M2.8 7H17.2V11H2.85Z" fill="#CCAD6A"/></svg>';
+    var busts=list.slice(0,3).map(function(a){var p=pics[a.name.toLowerCase()];return (p&&p.club=='BEL')?p.file:null});
+    var h='<div class="bh-wp-scroll"><table><thead><tr><th class="l who"><span class="who-in"><span class="rk">Pos</span><span>Name</span></span></th><th class="tot">Total</th>'+
       RACES.map(function(r,i){return '<th class="'+(done[i]?'':'fut')+'" title="'+r[1].replace(/^the /,'')+'">'+r[0]+'</th>'}).join('')+
-      '<th class="tot">Total</th><th>Races</th></tr></thead><tbody>'+
-      list.map(function(a){return '<tr><td class="pos">'+(a.joint?'=':'')+a.pos+'</td><td class="who">'+esc(a.name)+'</td>'+
+      '<th>Races</th></tr></thead><tbody>'+
+      list.map(function(a,i){var f=busts[i];return '<tr><td class="who"><span class="who-in"><span class="rk">'+(a.joint?'=':'')+a.pos+'</span>'+
+        (f?'<span class="bust" data-file="'+f+'"></span>':VEST)+'<span>'+esc(a.name)+'</span></span></td>'+
+        '<td class="num tot">'+a.tot+'</td>'+
         a.pts.map(function(v){return '<td class="num">'+(v==null?'':v)+'</td>'}).join('')+
-        '<td class="num tot">'+a.tot+'</td><td class="num runs">'+a.runs+'</td></tr>'}).join('')+
+        '<td class="num runs">'+a.runs+'</td></tr>'}).join('')+
       '</tbody></table></div><p class="bh-wp-key">SL = Surrey League match. Greyed-out columns are races still to come.</p>';
     body.innerHTML=h;
+    [].forEach.call(body.querySelectorAll('.bust'),function(el){
+      fetch(PORTRAITS+'athletes/'+el.dataset.file+'.svg').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+        var img=new Image();img.alt='';img.src=URL.createObjectURL(new Blob([t.replace(/<rect width="200" height="280"[^>]*\/>/,'')],{type:'image/svg+xml'}));el.appendChild(img);
+      }).catch(function(){el.outerHTML=VEST});
+    });
   }).catch(function(){body.innerHTML='<p class="bh-wp-msg">The standings couldn\u2019t be loaded just now. Please try again shortly.</p>'});
 })();
 </script>
