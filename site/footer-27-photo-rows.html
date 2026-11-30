@@ -1,0 +1,113 @@
+
+<!-- 27. Photo rows in news articles (30 Nov 2026)
+     Display only. Where an article has two or more photos one straight after another, they are shown as one
+     horizontal row instead of a tall stack: side by side on a computer, a swipeable row on a phone.
+     In the row each photo shows only its credit ("Photo: …"), small, over a soft gradient at the foot of the
+     picture; the credit keeps its link. Tapping a photo opens it full screen (section 3) with the full caption
+     and credit. Only articles dated 28 November 2026 or later; older articles are left as they are.
+     Photos that sit on their own, or that an author has already placed side by side, are not touched.
+     This runs as the page is read, before sections 3 and 13 look for photos, so it must stay a plain script.
+     To undo, delete this block. -->
+<style>
+.BlogItem .bh-pr{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  margin:8px 0 28px;padding:0 0 8px;max-width:none;scrollbar-width:thin;scrollbar-color:#cfc7bb transparent}
+.BlogItem .bh-pr figure{flex:0 0 auto;position:relative;margin:0;padding:0;height:var(--bh-pr-h,400px);scroll-snap-align:start;background:#f5efe4;overflow:hidden}
+.BlogItem .bh-pr figure img{display:block;height:100%;width:auto;max-width:none;opacity:1 !important}
+.BlogItem .bh-pr .bh-pr-credit{position:absolute;left:0;right:0;bottom:0;padding:30px 10px 8px;pointer-events:none;
+  font:400 11px/14px "Public Sans",system-ui,sans-serif;letter-spacing:.01em;color:#fff;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(to top,rgba(30,26,26,.62),rgba(30,26,26,.28) 55%,rgba(30,26,26,0))}
+.BlogItem .bh-pr .bh-pr-credit a{pointer-events:auto;color:#fff !important;text-decoration:underline !important;text-decoration-color:rgba(255,255,255,.55) !important;
+  text-decoration-thickness:1px !important;text-underline-offset:2px !important;border:0 !important;background:none !important;padding:0 !important}
+.BlogItem .bh-pr .bh-pr-credit a:hover{text-decoration-color:#fff !important}
+.BlogItem .bh-pr .bh-pr-full{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.BlogItem .bh-pr:focus-visible{outline:2px solid #7a001d;outline-offset:2px}
+</style>
+<script>
+(function(){
+  var FROM='2026-11-28';                       // articles dated on or after this day
+  var article=document.querySelector('.BlogItem');if(!article)return;
+  var layout=article.querySelector('.sqs-layout');if(!layout)return;
+  var t=article.querySelector('time.Blog-meta-item--date, time');
+  var d=t?new Date(t.getAttribute('datetime')||t.textContent):null;
+  if(!d||isNaN(d)||d<new Date(FROM+'T00:00:00'))return;
+
+  var CREDIT=/\b(Photos?|Pictures?|Photography|Image)\s*(:|by\b)/g;
+  function isPhoto(b){return b&&b.classList&&b.classList.contains('sqs-block-image')&&!!b.querySelector('img')&&!b.closest('.bh-hero')}
+  function srcOf(img){return (img.getAttribute('data-image')||img.getAttribute('data-src')||img.getAttribute('src')||'').split('?')[0].replace(/^http:/,'https:')}
+
+  // runs of two or more photo blocks, one straight after another
+  var runs=[],seen=[];
+  [].slice.call(layout.querySelectorAll('.sqs-block-image')).forEach(function(b){
+    if(seen.indexOf(b)>=0||!isPhoto(b))return;
+    var run=[b],n=b.nextElementSibling;
+    while(isPhoto(n)){run.push(n);n=n.nextElementSibling}
+    run.forEach(function(x){seen.push(x)});
+    if(run.length>1)runs.push(run);
+  });
+  if(!runs.length)return;
+
+  var rows=[];
+  runs.forEach(function(run){
+    var row=document.createElement('div');row.className='bh-pr';row.setAttribute('tabindex','0');
+    row.setAttribute('role','group');row.setAttribute('aria-label','Photos: '+run.length+' in a row, scroll sideways for more');
+    var ok=true,ratios=[];
+    run.forEach(function(b){
+      var img=b.querySelector('img'),src=srcOf(img);if(!src){ok=false;return}
+      var dim=(img.getAttribute('data-image-dimensions')||'').split('x'),w=+dim[0]||0,h=+dim[1]||0;
+      var cap=b.querySelector('.image-caption'),full=cap?cap.textContent.replace(/\s+/g,' ').trim():'';
+      var fig=document.createElement('figure');fig.className='sqs-block-image';
+      var im=document.createElement('img');
+      im.src=src+'?format=1000w';im.setAttribute('data-image',src);
+      if(w&&h){im.width=w;im.height=h;im.setAttribute('data-image-dimensions',w+'x'+h)}
+      im.alt=full||img.getAttribute('alt')||'';im.decoding='async';im.loading='lazy';
+      fig.appendChild(im);
+      if(cap&&full){
+        // the credit: from the last "Photo:" to the end, keeping any link
+        var m,at=-1;CREDIT.lastIndex=0;while((m=CREDIT.exec(cap.textContent)))at=m.index;
+        if(at>=0){
+          var wk=document.createTreeWalker(cap,NodeFilter.SHOW_TEXT),n,pos=0;
+          while((n=wk.nextNode())){if(pos+n.nodeValue.length>at)break;pos+=n.nodeValue.length}
+          if(n){var r=document.createRange();r.setStart(n,at-pos);r.setEndAfter(cap.lastChild);
+            var c=document.createElement('span');c.className='bh-pr-credit';c.appendChild(r.cloneContents());
+            [].forEach.call(c.querySelectorAll('a'),function(a){a.target='_blank';a.rel='noopener'});
+            fig.appendChild(c)}
+        }
+        var f=document.createElement('figcaption');f.className='image-caption bh-pr-full';f.textContent=full;fig.appendChild(f);
+      }
+      ratios.push(w&&h?w/h:0);
+      row.appendChild(fig);
+    });
+    if(!ok)return;                              // a photo we can't read: leave the stack as it is
+    run[0].parentNode.insertBefore(row,run[0]);
+    run.forEach(function(b){b.parentNode.removeChild(b)});
+    rows.push({el:row,ratios:ratios});
+  });
+  if(!rows.length)return;
+
+  // Size each row: tall enough to read, and when the photos fit side by side they fill the width exactly.
+  // A row may run wider than the text column, as far as the hero photo does.
+  function edge(){
+    var ref=document.querySelector('.BlogItem-pagination')||document.querySelector('.Main-content');
+    if(!ref)return window.innerWidth;
+    var r=ref.getBoundingClientRect(),cs=getComputedStyle(ref);
+    return ref.classList.contains('Main-content')?r.right-parseFloat(cs.paddingRight):r.right}
+  function fit(o){
+    var el=o.el,imgs=el.querySelectorAll('img');
+    var ratios=o.ratios.map(function(x,i){var im=imgs[i];return x||(im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:0.75)});
+    el.style.width='';
+    var col=el.parentNode.getBoundingClientRect().width,left=el.getBoundingClientRect().left;
+    var phone=window.innerWidth<=640;
+    var width=phone?col:Math.max(col,Math.min(850,edge()-left));
+    var sum=ratios.reduce(function(a,b){return a+b},0),gaps=10*(ratios.length-1);
+    var h=(width-gaps)/sum,min=phone?340:320,max=phone?420:520;
+    h=Math.max(min,Math.min(max,h));
+    el.style.width=width+'px';
+    el.style.setProperty('--bh-pr-h',Math.round(h)+'px');
+  }
+  function fitAll(){rows.forEach(fit)}
+  fitAll();
+  [].forEach.call(document.querySelectorAll('.BlogItem .bh-pr img'),function(im){im.addEventListener('load',fitAll)});
+  var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(fitAll,150)});
+  window.addEventListener('load',fitAll);
+})();
+</script>
