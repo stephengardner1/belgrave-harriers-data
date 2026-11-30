@@ -78,9 +78,12 @@
       row.appendChild(fig);
     });
     if(!ok)return;                              // a photo we can't read: leave the stack as it is
+    // line the row up with the text: Squarespace pads every block at the sides
+    var cs=getComputedStyle(run[0]),pad=parseFloat(cs.paddingLeft)||0;
+    row.style.marginLeft=pad+'px';row.style.marginRight=(parseFloat(cs.paddingRight)||0)+'px';
     run[0].parentNode.insertBefore(row,run[0]);
     run.forEach(function(b){b.parentNode.removeChild(b)});
-    rows.push({el:row,ratios:ratios});
+    rows.push({el:row,ratios:ratios,pad:pad+(parseFloat(cs.paddingRight)||0)});
   });
   if(!rows.length)return;
 
@@ -95,9 +98,9 @@
     var el=o.el,imgs=el.querySelectorAll('img');
     var ratios=o.ratios.map(function(x,i){var im=imgs[i];return x||(im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:0.75)});
     el.style.width='';
-    var col=el.parentNode.getBoundingClientRect().width,left=el.getBoundingClientRect().left;
+    var col=el.parentNode.getBoundingClientRect().width-o.pad,left=el.getBoundingClientRect().left;
     var phone=window.innerWidth<=640;
-    var width=phone?col:Math.max(col,Math.min(850,edge()-left));
+    var width=phone?col:Math.min(850,Math.max(col,edge()-left));
     var sum=ratios.reduce(function(a,b){return a+b},0),gaps=10*(ratios.length-1);
     var h=(width-gaps)/sum,min=phone?340:320,max=phone?420:520;
     h=Math.max(min,Math.min(max,h));
