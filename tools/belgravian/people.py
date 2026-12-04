@@ -145,6 +145,14 @@ def table_target(m):
     return None
 def alias_of(n):
     return ALIASES.get(key(n)) or ALIASES.get(loose(n))
+# an alias that holds only from a given year (a bare 'Lawton' before Carl's time is someone else: Steve, 4 Dec 2026)
+# before that year it goes to the other person named (the 1928 Guardsman is W. Lawton, who won that race)
+ALIAS_FROM = {'lawton': (1960, 'w lawton')}
+def alias_for(m):
+    a = alias_of(m['name'])
+    y0, other = ALIAS_FROM.get(loose(m['name'])) or ALIAS_FROM.get(key(m['name'])) or (0, None)
+    if a and year(m) < y0: return other
+    return a
 
 def into_key(t):
     if ' ' in t and t == t.lower(): return t          # already a key ("william kerr")
@@ -249,7 +257,7 @@ def add(k, disp, m, how=None):
 init_ms = collections.defaultdict(list)
 for m in mentions:
     first, inits, sur, has_first = m['sp']
-    a = alias_of(m['name']); t = table_target(m)
+    a = alias_for(m); t = table_target(m)
     if a or t:
         k = a or into_key(t)
         add(k, m['name'], m, 'name (Steve)' if a else 'name-merges.json')
