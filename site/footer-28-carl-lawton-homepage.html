@@ -30,7 +30,7 @@
   var sec=document.createElement('section');sec.className='bh-mem';sec.setAttribute('aria-labelledby','bh-mem-h');
   sec.innerHTML='<div class="bh-in"><video muted autoplay playsinline controls preload="metadata" poster="'+BASE+'images/carl-lawton-in-memoriam-poster.jpg" aria-label="Carl Lawton in memoriam: pages from The Belgravian, 1967 to 2026"><source src="'+BASE+'videos/carl-lawton-in-memoriam-16x9.mp4" type="video/mp4"></video>'+
     '<div class="bh-txt"><h2 id="bh-mem-h">Carl Lawton <span class="bh-yrs">1948 – 2026</span></h2>'+
-    '<a class="bh-link" href="/news/carl-lawton-1948-2026">A tribute to an international, a past president and the most dedicated of club men</a></div></div>';
+    '<a class="bh-link" href="/news/carl-lawton-1948-2026">A tribute to an international, a past president and the most dedicated of club men<span aria-hidden="true">\u00a0\u2192</span></a></div></div>';
   first.parentNode.insertBefore(sec,document.querySelector('.bh-home')||first);
   var v=sec.querySelector('video'),inView=true,userPaused=false;
   v.muted=true;
