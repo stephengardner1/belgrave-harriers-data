@@ -1,0 +1,48 @@
+<!-- 28. Homepage: Carl Lawton in memoriam section (5 Dec 2026). Off-black section at the top of the homepage: the in memoriam video on the left
+     (starts by itself with the sound off; the video's own controls turn the sound on), name, dates and a link to Alan Mead's article on the right.
+     Shows until the end of Saturday 12 Dec 2026 (UNTIL below), then switches itself off. To remove it sooner, delete this whole block 28. -->
+<style>
+.bh-mem{-webkit-text-size-adjust:100%;text-align:left;font-family:"Public Sans",system-ui,sans-serif;background:#1e1a1a;padding:56px 0 64px;-webkit-font-smoothing:antialiased}
+.bh-mem *{box-sizing:border-box}
+.bh-mem .bh-in{max-width:1200px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:56px;align-items:center}
+.bh-mem video{display:block;width:100%;aspect-ratio:16/9;background:#efe9de;border-radius:4px}
+.bh-mem h2{margin:0;font:300 60px/60px "Castoro Belgrave Titling",Georgia,serif;letter-spacing:-.01em;text-transform:uppercase;color:#fff}
+.bh-mem .bh-yrs{display:block;margin-top:12px;font:300 34px/36px "Castoro Belgrave Titling",Georgia,serif;letter-spacing:.02em;color:#fff}
+.bh-mem .bh-link{display:block;margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.28);font:400 19px/28px "Public Sans",sans-serif;color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.55);text-underline-offset:5px}
+.bh-mem .bh-link:hover,.bh-mem .bh-link:focus-visible{text-decoration-color:#fff}
+@media (max-width:1100px){.bh-mem h2{font-size:46px;line-height:46px}.bh-mem .bh-yrs{font-size:28px;line-height:30px}.bh-mem .bh-in{gap:40px}}
+@media (max-width:800px){
+  .bh-mem{padding:0 0 32px}
+  .bh-mem .bh-in{display:block;padding:0}
+  .bh-mem video{border-radius:0}
+  .bh-mem .bh-txt{padding:24px 20px 0}
+  .bh-mem h2{font-size:40px;line-height:40px}
+  .bh-mem .bh-yrs{margin-top:8px;font-size:24px;line-height:26px}
+  .bh-mem .bh-link{margin-top:18px;padding-top:16px;font-size:17px;line-height:25px}
+}
+</style>
+<script>
+(function(){
+  var UNTIL=Date.parse('2026-12-13T00:00:00Z'); // shows up to the end of Saturday 12 Dec 2026
+  var BASE='https://stephengardner1.github.io/belgrave-harriers-data/';
+  var first=document.getElementById('new-page-37'); // only the homepage has this
+  if(!first||Date.now()>=UNTIL||document.querySelector('.bh-mem'))return;
+  var sec=document.createElement('section');sec.className='bh-mem';sec.setAttribute('aria-labelledby','bh-mem-h');
+  sec.innerHTML='<div class="bh-in"><video muted autoplay playsinline controls preload="metadata" poster="'+BASE+'images/carl-lawton-in-memoriam-poster.jpg" aria-label="Carl Lawton in memoriam: pages from The Belgravian, 1967 to 2026"><source src="'+BASE+'videos/carl-lawton-in-memoriam-16x9.mp4" type="video/mp4"></video>'+
+    '<div class="bh-txt"><h2 id="bh-mem-h">Carl Lawton <span class="bh-yrs">1948 – 2026</span></h2>'+
+    '<a class="bh-link" href="/news/carl-lawton-1948-2026">A tribute to an international, a past president and the most dedicated of club men</a></div></div>';
+  first.parentNode.insertBefore(sec,document.querySelector('.bh-home')||first);
+  var v=sec.querySelector('video'),inView=true,userPaused=false;
+  v.muted=true;
+  v.addEventListener('pause',function(){if(inView&&!v.ended)userPaused=true});
+  v.addEventListener('play',function(){userPaused=false});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ // pauses when scrolled away, carries on when back in view
+      inView=es[0].intersectionRatio>=0.3;
+      if(!inView){if(!v.paused)v.pause()}
+      else if(v.paused&&!userPaused&&!v.ended){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+    },{threshold:[0,0.3,1]}).observe(v);
+  }
+  [50,800,2500].forEach(function(t){setTimeout(function(){window.dispatchEvent(new Event('resize'))},t)}); // Squarespace re-measures the sections below
+})();
+</script>
