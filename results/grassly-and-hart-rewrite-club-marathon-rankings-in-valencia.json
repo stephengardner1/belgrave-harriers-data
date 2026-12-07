@@ -10,7 +10,7 @@
    "link": "https://resultados.valenciaciudaddelrunning.com/live-results-api/marathon/",
    "linkNow": "https://resultados.valenciaciudaddelrunning.com/en/maraton.php?y=2026",
    "added": "2026-12-06",
-   "source": "46th Valencia Marathon, Sunday 6 December 2026: Belgrave Harriers finishers named by the club, from the official provisional results (resultados.valenciaciudaddelrunning.com), copied 6 December 2026. Overall position counts men and women together, by gun time.",
+   "source": "46th Valencia Marathon, Sunday 6 December 2026: Belgrave Harriers finishers named by the club, from the official provisional results (resultados.valenciaciudaddelrunning.com), copied 6 December 2026. Overall position counts men and women together, by gun time. British men: the first ten by the nationalities in the race's own results, copied 7 December 2026.",
    "credit": "Official results (provisional): Valencia Marathon.",
    "tabs": [
     {
@@ -70,6 +70,67 @@
        "Conall McNally",
        "3:21:47",
        "3:21:53"
+      ]
+     ]
+    },
+    {
+     "name": "British men",
+     "head": 1,
+     "rows": [
+      [
+       "Pos",
+       "Athlete",
+       "Time"
+      ],
+      [
+       "1",
+       "Alfie Manthorpe",
+       "2:09:57"
+      ],
+      [
+       "2",
+       "Max Milarvie",
+       "2:10:07"
+      ],
+      [
+       "3",
+       "Joe Hudson",
+       "2:10:47"
+      ],
+      [
+       "4",
+       "George Grassly (Belgrave)",
+       "2:11:12"
+      ],
+      [
+       "5",
+       "Christopher Thomas",
+       "2:13:54"
+      ],
+      [
+       "6",
+       "Ryan Thomson",
+       "2:14:15"
+      ],
+      [
+       "7",
+       "Zak Mahamed",
+       "2:14:29"
+      ],
+      [
+       "8",
+       "Oliver Way",
+       "2:14:34"
+      ],
+      [
+       "9",
+       "Henry Hart (Belgrave)",
+       "2:15:29"
+      ],
+      [
+       "10",
+       "Cole Gibbens",
+       "2:15:47"
       ]
      ]
     }
